@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Base de datos desde Google Sheets</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; padding:20px; }
+    h1 { text-align:center; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background-color: #4CAF50; color: white; cursor: pointer; }
+    tr:nth-child(even) { background-color: #f9f9f9; }
+  </style>
+</head>
+<body>
+  <h1>📊 Datos desde Google Sheets</h1>
+  <table id="sheetTable">
+    <thead></thead>
+    <tbody></tbody>
+  </table>
+
+<script>
+// URL de la hoja publicada
+const sheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSShWyU-DOxAxRKaJrh4bCnfaG_VRqfcSGYBz13XwxOfE6btl-YsA2Lfs3dp39OmY6kNksciL-3VauR/pub?output=tsv";
+
+const table = document.getElementById("sheetTable");
+const thead = table.querySelector("thead");
+const tbody = table.querySelector("tbody");
+
+fetch(sheetUrl)
+  .then(res => res.text())
+  .then(data => {
+    const rows = data.trim().split("\n").map(r => r.split("\t"));
+    // Encabezados
+    const headers = rows.shift();
+    thead.innerHTML = "<tr>" + headers.map(h => `<th>${h}</th>`).join("") + "</tr>";
+    // Filas
+    tbody.innerHTML = rows.map(r => "<tr>" + r.map(c => `<td>${c}</td>`).join("") + "</tr>").join("");
+  })
+  .catch(err => {
+    console.error(err);
+    tbody.innerHTML = "<tr><td colspan='100%'>❌ Error cargando los datos.</td></tr>";
+  });
+</script>
+</body>
+</html>
